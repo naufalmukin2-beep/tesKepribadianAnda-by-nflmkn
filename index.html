@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tes Kepribadian Hippocrates by nflmkn</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap');
+
+        body {
+            background: #232526;
+            background: linear-gradient(to right, #3d3e3f, #232526);
+            color: #ffffff;
+            font-family: 'Poppins', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px 0;
+        }
+
+        .card {
+            background: #1a1a1a;
+            text-align: center;
+            max-width: 450px; 
+            width: 95%;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            border: 4px solid #c46bff;
+            transition: max-width 0.5s ease-in-out;
+        }
+
+        .card-lebar {
+            max-width: 1100px !important; 
+        }
+
+        h2 { font-weight: 600; font-size: 1.3rem; margin-bottom: 20px; }
+
+        .btn-group { display: flex; flex-direction: column; gap: 12px; }
+
+        .btn-pilihan.aktif {
+            background: #ad32ff !important;
+            border-color: #ffffff !important;
+            transform: scale(1.02);
+        }
+
+        button {
+            padding: 15px;
+            cursor: pointer;
+            border-radius: 12px;
+            border: 1px solid #444;
+            background: #252525;
+            color: white;
+            transition: 0.3s;
+            font-size: 0.95rem;
+        }
+
+        button:hover {
+            background: #ad32ff; 
+            border-color: #ad32ff;
+            transform: translateY(-2px);
+        }
+
+        #progress { color: #c46bff; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
+
+        .grid-hasil {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 30px;
+            text-align: left;
+            margin-top: 20px;
+            align-items: start;
+        }
+
+        .chart-box {
+            background: rgba(0,0,0,0.3);
+            padding: 15px;
+            border-radius: 15px;
+            height: 280px; 
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .detail-item {
+            text-align: left;
+            margin-bottom: 10px;
+            padding: 12px 15px;
+            border-radius: 10px;
+            border-left: 6px solid;
+            background: rgba(255,255,255,0.05);
+        }
+
+        .detail-item strong {
+            display: block;
+            font-size: 1rem;
+            margin-bottom: 2px;
+        }
+
+        .detail-item p {
+            margin: 0;
+            font-size: 0.85rem; 
+            color: #bbb;
+            line-height: 1.4;
+        }
+
+        /* --- STYLING BARU UNTUK AI OUTPUT --- */
+        .box-narasi {
+            background: rgba(255,255,255,0.05);
+            padding: 20px;
+            border-radius: 12px;
+            border-left: 4px solid #ad32ff;
+            margin-top: 15px;
+        }
+
+        .box-jodoh {
+            margin-top: 20px;
+            padding: 20px;
+            background: linear-gradient(135deg, rgba(173, 50, 255, 0.2) 0%, rgba(255, 0, 193, 0.1) 100%);
+            border-radius: 15px;
+            border: 1px dashed #ad32ff;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .box-jodoh::before {
+            content: "❤️";
+            position: absolute;
+            right: -10px;
+            bottom: -10px;
+            font-size: 3rem;
+            opacity: 0.1;
+        }
+
+        .tag-jodoh {
+            display: inline-block;
+            background: #ad32ff;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        #teks-jodoh {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #fff;
+            margin: 0;
+        }
+
+        @media (max-width: 900px) {
+            .grid-hasil { grid-template-columns: 1fr; } 
+            .card-lebar { max-width: 95% !important; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="card" id="wadah-utama">
+    <div id="step-1">
+        <h2>SELAMAT DATANG</h2>
+        <p style="font-size: 0.95rem; color: #bbb; line-height: 1.6;">Tentukan jenis karakter kepribadian Anda berdasarkan teori Hippocrates.</p>
+        <button onclick="keStep(2)" style="width: 100%; background: #ad32ff;">Lanjutkan</button>
+    </div>
+
+    <div id="step-2" style="display: none;">
+        <h2>PETUNJUK TES</h2>
+        <ul style="text-align: left; font-size: 0.9rem; color: #bbb; line-height: 1.8;">
+            <li>Pilih jawaban yang paling menggambarkan dirimu.</li>
+            <li>Jujurlah pada diri sendiri agar hasil akurat.</li>
+            <li>Tidak ada jawaban benar atau salah.</li>
+        </ul>
+        <button onclick="keStep(3)" style="width: 100%; background: #ad32ff;">Lanjutkan</button>
+    </div>
+
+    <div id="step-3" style="display: none;">
+        <h2>STATUS ANDA</h2>
+        <p style="font-size: 0.85rem; color: #888; margin-bottom: 20px;">Pilih status untuk menyesuaikan hasil tes :</p>
+        <div class="btn-group">
+            <button id="opt-belum" onclick="pilihStatus(false)">Belum Menikah</button>
+            <button id="opt-sudah" onclick="pilihStatus(true)">Sudah Menikah</button>
+        </div>
+        <button id="btn-mulai-tes" onclick="mulaiTes()" style="display: none; width: 100%; margin-top: 20px; background: linear-gradient(to right, #7d2ae8, #ff00c1); font-weight: bold;">MULAI TES &rarr;</button>
+    </div>
+
+    <div id="konten-tes" style="display: none;">
+        <div style="width: 100%; background: #333; height: 10px; border-radius: 10px; margin-bottom: 20px; overflow: hidden;">
+            <div id="visual-progress" style="width: 0%; height: 100%; background: #c46bff; transition: 0.5s;"></div>
+        </div>
+        <div id="progress">Pertanyaan 1 dari 20</div>
+        <h2 id="teks-pertanyaan" style="min-height: 80px; font-size: 1.1rem;">Memuat...</h2>
+    
+        <div class="btn-group">
+            <button class="btn-pilihan" id="opt-4" onclick="pilihOpsi(4)">Sangat Setuju</button>
+            <button class="btn-pilihan" id="opt-3" onclick="pilihOpsi(3)">Setuju</button>
+            <button class="btn-pilihan" id="opt-2" onclick="pilihOpsi(2)">Tidak Setuju</button>
+            <button class="btn-pilihan" id="opt-1" onclick="pilihOpsi(1)">Sangat Tidak Setuju</button>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 25px;">
+            <button id="btn-back" onclick="kembali()" style="background: transparent; border: none; color: #888; cursor: pointer;">&larr; Kembali</button>
+            <button id="btn-next" onclick="kePertanyaanBerikutnya()" style="display: none; background: #ad32ff; padding: 12px 30px; border:none; color:white; border-radius:12px; cursor:pointer;">Lanjut &rarr;</button>
+        </div>
+    </div>
+
+    <div id="halaman-hasil" style="display: none;">
+        <h2 style="border-bottom: 2px solid #ad32ff; padding-bottom: 10px;">Analisis Kepribadianmu</h2>
+        
+        <div class="grid-hasil">
+            <div class="kolom-kiri">
+                <div class="chart-box">
+                    <canvas id="myChart"></canvas>
+                </div>
+                <div id="detail-skor"></div>
+            </div>
+
+            <div class="kolom-kanan">
+                <div id="btn-container-ai">
+                    <p style="font-size: 0.8rem; color: #888; text-align: left; margin-bottom: 10px;">*Klik tombol di bawah untuk melihat analisis AI.</p>
+                    <button id="btn-ai" onclick="panggilAI()" style="background: linear-gradient(to right, #7d2ae8, #ff00c1); border: none; width: 100%; font-weight: bold; padding: 20px; border-radius:12px; color:white; cursor:pointer;">
+                        Analisis Dengan AI
+                    </button>
+                </div>
+
+                <div id="output-ai" style="display:none; text-align: left;">
+                    <h3 id="panggilan-anda" style="color: #ffffff; font-size: 1.5rem; margin: 0; font-weight: 800; color: #ad32ff;"></h3>
+                    <p id="kombinasi-anda" style="font-size: 0.9rem; color: #eee; font-weight: bold; margin-bottom: 15px; opacity: 0.8;"></p>
+                    
+                    <div class="box-narasi">
+                        <p id="narasi-ai" style="color: #eee; font-size: 0.98rem; line-height: 1.7; margin: 0;"></p>
+                    </div>
+
+                    <div id="analisis-jodoh" class="box-jodoh">
+                        <span class="tag-jodoh">Rekomendasi Jenis Kepribadian Jodoh Buat Kamu</span>
+                        <p id="teks-jodoh"></p>
+                    </div>
+                </div>
+
+                <button onclick="location.reload()" style="width: 100%; background: transparent; border: 1px solid #444; margin-top: 25px; color: #ffffff; padding: 10px; border-radius:12px; cursor:pointer;">Ulangi Tes</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const daftarPertanyaan = [
+        { teks: "Saya lebih suka menyelesaikan tugas dengan cepat agar bisa segera melakukan hal lain.", kategori: "sanguinis"},
+        { teks: "Saya lebih mementingkan pencapaian hasil akhir yang sukses daripada harus menjaga perasaan setiap orang yang terlibat.", kategori: "koleris"},
+        { teks: "Sulit bagi saya untuk mengatakan 'tidak' jika ada teman saya yang meminta bantuan, walaupun saya sedang sibuk.", kategori: "phlegmatis"},
+        { teks: "Saya lebih memilih mengerjakan tugas sendirian agar saya bisa memastikan setiap detailnya sesuai dengan standar kualitas saya.", kategori: "melankolis"},
+        { teks: "Saya sering kali membiarkan orang lain membuat keputusan untuk saya hanya agar tidak terjadi perdebatan yang melelahkan.", kategori: "phlegmatis"},
+        { teks: "Saya lebih suka lingkungan kerja yang penuh interaksi sosial dan tawa daripada harus bekerja sendirian dalam waktu lama.", kategori: "sanguinis"},
+        { teks: "Saya merasa sangat terganggu jika melihat rekan se tim saya bekerja dengan lambat, tidak efisien, atau tidak punya tujuan yang jelas.", kategori: "koleris"},
+        { teks: "Saya merasa sangat tertantang dan antusias ketika harus masuk ke lingkungan baru di mana saya tidak mengenal siapa pun.", kategori: "sanguinis"},
+        { teks: "Saya sering memikirkan kembali kesalahan-kesalahan kecil yang saya lakukan meski kejadiannya sudah lewat berhari-hari.", kategori: "melankolis"},
+        { teks: "Saya bersedia mengalah dalam perdebatan atau perbedaan pendapat hanya demi menjaga suasana agar tetap tenang dan tidak konflik.", kategori: "phlegmatis"},
+        { teks: "Saat terjadi kesalahan, fokus utama saya adalah langsung mengambil tindakan perbaikan daripada menghabiskan waktu untuk merenung.", kategori: "koleris"},
+        { teks: "Dalam situasi keributan, saya lebih suka diam dan menunggu suasana mendingin daripada ikut campur yang bisa memperkeruh keadaan.", kategori: "phlegmatis"},
+        { teks: "Saya merasa sangat tidak nyaman dan tertekan jika harus mengerjakan sesuatu secara mendadak tanpa ada rencana atau data yang jelas.", kategori: "melankolis"},
+        { teks: "Saya merasa sangat bersemangat ketika menjadi pusat perhatian atau memulai percakapan dengan orang baru di sebuah acara.", kategori: "sanguinis"},
+        { teks: "Bagi saya, kemenangan atau pencapaian target adalah prioritas utama, meskipun saya harus dicap sebagai pemimpin yang keras.", kategori: "koleris"},
+        { teks: "Sebelum memulai/mengerjakan sesuatu, saya harus memastikan semua detail sudah terencana dengan sangat matang, rapi, dan terstruktur.", kategori: "melankolis"},
+        { teks: "Saya adalah tipe pendengar yang baik dan jarang merasa perlu terburu-buru dalam melakukan sesuatu atau mengambil keputusan.", kategori: "phlegmatis"},
+        { teks: "Ketika terjadi masalah dalam kelompok, saya secara otomatis mengambil kendali dan mengarahkan orang lain untuk menyelesaikannya.", kategori: "koleris"},
+        { teks: "Saya lebih suka menghabiskan waktu sendirian untuk menganalisis data atau melakukan hobi yang membutuhkan ketelitian tinggi.", kategori: "melankolis"},
+        { teks: "Saya sering kali bertindak secara spontan mengikuti kata hati tanpa terlalu memusingkan rencana jangka panjang.", kategori: "sanguinis"}
+    ];
+
+    let sudahMenikah = false;
+    let indexSekarang = 0;
+    let jawabanUser = [];
+    let skorUser = { sanguinis: 0, koleris: 0, melankolis: 0, phlegmatis: 0 };
+
+    function keStep(nomor) {
+        document.getElementById("step-1").style.display = "none";
+        document.getElementById("step-2").style.display = "none";
+        document.getElementById("step-3").style.display = "none";
+        document.getElementById("step-" + nomor).style.display = "block";
+    }
+
+    function pilihStatus(status) {
+        sudahMenikah = status;
+        document.getElementById("opt-belum").style.background = status ? "#252525" : "rgba(173, 50, 255, 0.2)";
+        document.getElementById("opt-sudah").style.background = status ? "rgba(173, 50, 255, 0.2)" : "#252525";
+        document.getElementById("btn-mulai-tes").style.display = "block";
+    }
+
+    function mulaiTes() {
+        document.getElementById("step-3").style.display = "none";
+        document.getElementById("konten-tes").style.display = "block";
+        tampilkanPertanyaan();
+    }
+
+    function tampilkanPertanyaan() {
+        let soal = daftarPertanyaan[indexSekarang];
+        document.getElementById("teks-pertanyaan").innerText = soal.teks;
+        document.getElementById("progress").innerText = `Pertanyaan ${indexSekarang + 1} dari ${daftarPertanyaan.length}`;
+        document.getElementById("visual-progress").style.width = ((indexSekarang + 1) / daftarPertanyaan.length * 100) + "%";
+        document.getElementById("btn-back").style.visibility = (indexSekarang === 0) ? "hidden" : "visible";
+        document.querySelectorAll('.btn-pilihan').forEach(btn => btn.classList.remove('aktif'));
+        if (jawabanUser[indexSekarang] !== undefined) {
+            document.getElementById('opt-' + jawabanUser[indexSekarang]).classList.add('aktif');
+            document.getElementById("btn-next").style.display = "block";
+        } else { document.getElementById("btn-next").style.display = "none"; }
+    }
+
+    function pilihOpsi(poin) {
+        jawabanUser[indexSekarang] = poin;
+        document.querySelectorAll('.btn-pilihan').forEach(btn => btn.classList.remove('aktif'));
+        document.getElementById('opt-' + poin).classList.add('aktif');
+        document.getElementById("btn-next").style.display = "block";
+        document.getElementById("btn-next").innerText = (indexSekarang === daftarPertanyaan.length - 1) ? "Lihat Hasil" : "Lanjut →";
+    }
+
+    function kePertanyaanBerikutnya() {
+        if (++indexSekarang < daftarPertanyaan.length) tampilkanPertanyaan();
+        else { hitungSkorAkhir(); tampilkanHasilAkhir(); }
+    }
+
+    function kembali() { if (indexSekarang > 0) { indexSekarang--; tampilkanPertanyaan(); } }
+
+    function hitungSkorAkhir() {
+        skorUser = { sanguinis: 0, koleris: 0, melankolis: 0, phlegmatis: 0 };
+        jawabanUser.forEach((poin, i) => skorUser[daftarPertanyaan[i].kategori] += poin);
+    }
+
+    function tampilkanHasilAkhir() {
+        document.getElementById("wadah-utama").classList.add("card-lebar");
+        document.getElementById("konten-tes").style.display = "none";
+        document.getElementById("halaman-hasil").style.display = "block";
+        
+        const ctx = document.getElementById('myChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'pie',
+            data: {
+                labels: ["Sanguinis", "Koleris", "Melankolis", "Phlegmatis"],
+                datasets: [{
+                    data: [skorUser.sanguinis, skorUser.koleris, skorUser.melankolis, skorUser.phlegmatis],
+                    backgroundColor: ['#e91e63', '#ff9800', '#7d2ae8', '#00bcd4'],
+                    borderWidth: 0
+                }]
+            },
+            options: { plugins: { legend: { labels: { color: 'white', font: { family: 'Poppins' } } } } }
+        });
+
+        let total = Object.values(skorUser).reduce((a,b) => a+b, 0);
+        let html = "";
+        const desc = {
+            Sanguinis: "Sanguinis adalah tipe kepribadian yang Optimis, antusias, mudah bergaul, suka menjadi pusat perhatian, kreatif, dan energik. Namun, Cenderung impulsif, tidak terorganisir, dan mudah bosan.",
+            Koleris: "Koleris adalah tipe kepribadian yang Tegas, logis, ambisius, pemimpin alami, kompetitif, dan berorientasi pada tujuan. Namun, Keras kepala, mudah marah, tidak sabar, dan sulit menerima kritik.",
+            Melankolis: "Melankolis adalah tipe kepribadian yang Perfeksionis, sensitif, analitis, setia, kreatif, dan mendalam. Namun,  Cenderung murung, pesimis, perfeksionis berlebihan, dan mudah tersinggung.",
+            Phlegmatis: "Phlegmatis adalah tipe kepribadian yang Tenang, sabar, stabil, pendengar yang baik, diplomatis, dan menghindari konflik. Namun, Cenderung pasif, lambat mengambil keputusan, dan kurang ambisius."
+        };
+
+        Object.entries(skorUser).sort((a,b)=>b[1]-a[1]).forEach(([name, val]) => {
+            let n = name.charAt(0).toUpperCase() + name.slice(1);
+            html += `<div class="detail-item" style="border-color: ${n=='Sanguinis'?'#e91e63':n=='Koleris'?'#ff9800':n=='Melankolis'?'#7d2ae8':'#00bcd4'}">
+                <strong>${n} ${((val/total)*100).toFixed(1)}%</strong>
+                <p>${desc[n]}</p>
+            </div>`;
+        });
+        document.getElementById("detail-skor").innerHTML = html;
+    }
+
+    // --- FUNGSI PANGGIL AI TERBARU ---
+    async function panggilAI() {
+        const btn = document.getElementById("btn-ai");
+        const outputArea = document.getElementById("output-ai");
+        const narasi = document.getElementById("narasi-ai");
+        const teksJodoh = document.getElementById("teks-jodoh");
+
+        const API_KEY = "AIzaSyAZv5qczZsO6_3ZlZtiZPDNJoT1fPGKQMc"; 
+        const modelName = "gemini-2.5-flash"; 
+        const URL = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${API_KEY}`;
+
+        btn.innerText = "AI Sedang Menganalisis...";
+        btn.disabled = true;
+
+        let sorted = Object.entries(skorUser).sort((a, b) => b[1] - a[1]);
+        let utama = sorted[0][0].toUpperCase();
+        let kedua = sorted[1][0].toUpperCase();
+        let dataSkor = `Sanguinis: ${skorUser.sanguinis}, Koleris: ${skorUser.koleris}, Melankolis: ${skorUser.melankolis}, Phlegmatis: ${skorUser.phlegmatis}`;
+
+        const prompt = {
+            contents: [{
+                parts: [{
+                    text: `Analisis kepribadian Hippocrates ini: ${dataSkor}. 
+                    Dominan: ${utama} dan ${kedua}. Status: ${sudahMenikah ? "Sudah Menikah" : "Belum Menikah"}. 
+
+                    Berikan respon dengan format sebagai berikut agar saya bisa memprosesnya:
+                    BAGIAN1: [Berikan satu panggilan keren 2-3 kata yang membuat mereka menjadi senang dan bangga. bisa diawali dengan "Sang" atau "Si", misal: Sang Pemimpin Santai]
+                    BAGIAN2: [Berikan narasi maksimal 2 paragraf yang tidak terlalu panjang. Paragraf 1 tentang kepribadian mereka. Paragraf 2 tentang motivasi/penenang yang sesuai karakter mereka, gunakan bahasa yang mudah dipahami agar itu bisa menjadi pengingat bagi mereka.]
+                    BAGIAN3: [Berikan 1 tipe kepribadian yang paling cocok jadi pasangan mereka dan alasannya dalam 1 paragraf.]
+
+                    Jangan gunakan bintang-bintang atau markdown. Gunakan Bahasa Indonesia.`
+                }]
+            }]
+        };
+
+        try {
+            const response = await fetch(URL, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(prompt)
+            });
+
+            const data = await response.json();
+            const teksHasilAI = data.candidates[0].content.parts[0].text;
+
+            // Parsing hasil AI sederhana
+            const parts = teksHasilAI.split(/BAGIAN1:|BAGIAN2:|BAGIAN3:/);
+            const panggilan = parts[1]?.trim() || "Si Visioner";
+            const isiNarasi = parts[2]?.trim() || "Analisis gagal dimuat.";
+            const jodoh = parts[3]?.trim() || "Seseorang yang memahamimu.";
+
+            document.getElementById("btn-container-ai").style.display = "none";
+            outputArea.style.display = "block";
+            
+            document.getElementById("panggilan-anda").innerText = panggilan;
+            document.getElementById("kombinasi-anda").innerText = "Dominan: " + utama + " - " + kedua;
+            narasi.innerText = isiNarasi;
+            teksJodoh.innerText = jodoh;
+
+        } catch (error) {
+            console.error(error);
+            btn.disabled = false;
+            btn.innerText = "Gagal. Coba Lagi";
+        }
+    }
+</script>
+</body>
+</html>
